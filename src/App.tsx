@@ -1,34 +1,25 @@
-import { Button } from "@/components/ui/button";
-import { getUsers } from "@/services/users.service";
-import { useQuery } from "@tanstack/react-query";
+import { Route, Routes } from "react-router-dom";
+import { GuestRoute } from "@/components/GuestRoute";
+import { ProtectedRoute } from "@/components/ProtectedRoute";
+import { RootRedirect } from "@/components/RootRedirect";
+import { AuthPage } from "@/pages/AuthPage";
+import { DashboardPage } from "@/pages/DashboardPage";
 
 function App() {
-  const { data, error, isFetching, refetch } = useQuery({
-    queryKey: ["users"],
-    queryFn: getUsers,
-    enabled: false,
-  });
-
   return (
-    <>
-      <div className="space-y-4 p-6">
-        <Button onClick={() => void refetch()} disabled={isFetching}>
-          {isFetching ? "Carregando usuarios..." : "Buscar usuarios"}
-        </Button>
+    <Routes>
+      <Route path="/" element={<RootRedirect />} />
 
-        {error ? (
-          <p className="text-sm text-red-500">
-            Erro ao consultar Users no backend.
-          </p>
-        ) : null}
+      <Route element={<GuestRoute />}>
+        <Route path="/login" element={<AuthPage />} />
+      </Route>
 
-        {data ? (
-          <pre className="overflow-auto rounded-md border p-4 text-sm">
-            {JSON.stringify(data, null, 2)}
-          </pre>
-        ) : null}
-      </div>
-    </>
+      <Route element={<ProtectedRoute />}>
+        <Route path="/dashboard" element={<DashboardPage />} />
+      </Route>
+
+      <Route path="*" element={<RootRedirect />} />
+    </Routes>
   );
 }
 
