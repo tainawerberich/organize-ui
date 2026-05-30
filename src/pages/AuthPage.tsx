@@ -6,7 +6,7 @@ import { LoginForm, type AuthMode } from "@/components/login-form";
 import { useAuth } from "@/contexts/auth-context";
 import { getApiErrorMessage } from "@/lib/api-error";
 import { loginUser, registerUser } from "@/services/users.service";
-import { GalleryVerticalEnd, LayoutDashboard } from "lucide-react";
+import { LayoutDashboard } from "lucide-react";
 
 export function AuthPage() {
   const navigate = useNavigate();
