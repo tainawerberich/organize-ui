@@ -1,6 +1,5 @@
 import { FolderKanban, LayoutDashboard, LogOut, Receipt } from "lucide-react";
 import { useNavigate } from "react-router-dom";
-
 import { useAuth } from "@/contexts/auth-context";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";

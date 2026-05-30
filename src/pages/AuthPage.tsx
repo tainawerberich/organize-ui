@@ -6,6 +6,7 @@ import { LoginForm, type AuthMode } from "@/components/login-form";
 import { useAuth } from "@/contexts/auth-context";
 import { getApiErrorMessage } from "@/lib/api-error";
 import { loginUser, registerUser } from "@/services/users.service";
+import { GalleryVerticalEnd, LayoutDashboard } from "lucide-react";
 
 export function AuthPage() {
   const navigate = useNavigate();
@@ -69,30 +70,41 @@ export function AuthPage() {
 
   const errorMessage = activeMutation.isError
     ? getApiErrorMessage(
-        activeMutation.error,
-        mode === "login"
-          ? "Não foi possível entrar. Tente novamente."
-          : "Não foi possível criar a conta. Tente novamente.",
-      )
+      activeMutation.error,
+      mode === "login"
+        ? "Não foi possível entrar. Tente novamente."
+        : "Não foi possível criar a conta. Tente novamente.",
+    )
     : null;
 
   return (
-    <div className="flex min-h-svh items-center justify-center bg-muted/30 p-4 md:p-10">
-      <LoginForm
-        className="w-full max-w-4xl"
-        mode={mode}
-        email={email}
-        password={password}
-        name={name}
-        infoMessage={infoMessage}
-        errorMessage={errorMessage}
-        isPending={isPending}
-        onEmailChange={setEmail}
-        onPasswordChange={setPassword}
-        onNameChange={setName}
-        onFormSubmit={(event) => void handleSubmit(event)}
-        onModeChange={switchMode}
-      />
+    <div className="flex min-h-svh flex-col items-center justify-center gap-6 bg-muted p-6 md:p-10">
+      <div className="flex w-full max-w-sm flex-col gap-6">
+        <div className="flex items-center gap-3">
+          <div className="flex size-9 items-center justify-center rounded-lg bg-primary/10 text-primary">
+            <LayoutDashboard className="size-5" />
+          </div>
+          <div>
+            <p className="text-sm font-medium">Organize</p>
+          </div>
+        </div>
+
+        <LoginForm
+          className="w-full max-w-sm"
+          mode={mode}
+          email={email}
+          password={password}
+          name={name}
+          infoMessage={infoMessage}
+          errorMessage={errorMessage}
+          isPending={isPending}
+          onEmailChange={setEmail}
+          onPasswordChange={setPassword}
+          onNameChange={setName}
+          onFormSubmit={(event) => void handleSubmit(event)}
+          onModeChange={switchMode}
+        />
+      </div>
     </div>
   );
 }
