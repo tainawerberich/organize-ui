@@ -1,9 +1,14 @@
+import { GuestRoute } from "@/components/guest-route";
+import { ProtectedLayout } from "@/components/protected-layout";
+import { ProtectedRoute } from "@/components/protected-route";
+import { RootRedirect } from "@/components/root-redirect";
+import { TooltipProvider } from "@/components/ui/tooltip";
+import { AuthPage } from "@/pages/auth-page";
+import { DashboardPage } from "@/pages/dashboard-page";
+import NewBudgetItemPage from "@/pages/new-budget-item-page";
+import NewProjectPage from "@/pages/new-project-page";
+import NewTransactionPage from "@/pages/new-transaction-page";
 import { Route, Routes } from "react-router-dom";
-import { GuestRoute } from "@/components/GuestRoute";
-import { ProtectedRoute } from "@/components/ProtectedRoute";
-import { RootRedirect } from "@/components/RootRedirect";
-import { AuthPage } from "@/pages/AuthPage";
-import { DashboardPage } from "@/pages/DashboardPage";
 
 function App() {
   return (
@@ -11,11 +16,23 @@ function App() {
       <Route path="/" element={<RootRedirect />} />
 
       <Route element={<GuestRoute />}>
-        <Route path="/login" element={<AuthPage />} />
+        <Route
+          path="/login"
+          element={
+            <TooltipProvider>
+              <AuthPage />
+            </TooltipProvider>
+          }
+        />
       </Route>
 
       <Route element={<ProtectedRoute />}>
-        <Route path="/dashboard" element={<DashboardPage />} />
+        <Route element={<ProtectedLayout />}>
+          <Route path="/dashboard" element={<DashboardPage />} />
+          <Route path="/projects/new" element={<NewProjectPage />} />
+          <Route path="/budget/new" element={<NewBudgetItemPage />} />
+          <Route path="/transactions/new" element={<NewTransactionPage />} />
+        </Route>
       </Route>
 
       <Route path="*" element={<RootRedirect />} />

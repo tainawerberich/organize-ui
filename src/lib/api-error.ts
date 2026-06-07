@@ -1,6 +1,6 @@
 import { isAxiosError } from "axios";
 
-import { AuthError } from "@/services/users.service";
+import { AuthError } from "@/services/users";
 
 export function getApiErrorMessage(error: unknown, fallback: string) {
   if (error instanceof AuthError) {

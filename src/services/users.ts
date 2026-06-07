@@ -4,7 +4,6 @@ export interface User {
   id: number;
   email: string;
   name: string;
-  passwordHash: string;
   createdAt: string;
 }
 
@@ -19,6 +18,13 @@ export interface LoginUserRequest {
   password: string;
 }
 
+export interface DashboardSummary {
+  projectsCount: number;
+  transactionsCount: number;
+  totalPlanned: number;
+  totalRealized: number;
+}
+
 export class AuthError extends Error {
   constructor(message: string) {
     super(message);
@@ -27,7 +33,7 @@ export class AuthError extends Error {
 }
 
 export async function getUsers() {
-  const { data } = await api.get<User[]>("/Users");
+  const { data } = await api.get<User[]>('/Users');
   return data;
 }
 
@@ -36,23 +42,20 @@ export async function registerUser({
   name,
   password,
 }: RegisterUserRequest) {
-  const { data } = await api.post<User>("/Users", {
+  const { data } = await api.post<User>("/Users/register", {
     email,
     name,
-    passwordHash: password,
+    password,
   });
   return data;
 }
 
 export async function loginUser({ email, password }: LoginUserRequest) {
-  const users = await getUsers();
-  const user = users.find(
-    (item) => item.email.toLowerCase() === email.toLowerCase(),
-  );
+  const { data } = await api.post<User>('/Users/login', { email, password });
+  return data;
+}
 
-  if (!user || user.passwordHash !== password) {
-    throw new AuthError("E-mail ou senha inválidos.");
-  }
-
-  return user;
+export async function getDashboardSummary() {
+  const { data } = await api.get<DashboardSummary>('/Dashboard/summary');
+  return data;
 }
