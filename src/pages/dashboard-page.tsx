@@ -36,9 +36,7 @@ export function DashboardPage() {
       <header className="border-b border-border bg-card/50 backdrop-blur-sm shrink-0">
         <div className="mx-auto flex max-w-7xl w-full items-center justify-between gap-4 px-6 py-4">
           <div className="flex items-center gap-3">
-            <div className="flex size-10 items-center justify-center rounded-lg bg-primary text-primary-foreground font-semibold">
-              O
-            </div>
+            <img src="/logo.png" alt="Organize" className="h-10 w-auto" />
             <div>
               <p className="text-sm font-semibold">Organize</p>
               <p className="text-xs text-muted-foreground">Dashboard Financeiro</p>
