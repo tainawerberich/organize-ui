@@ -55,7 +55,7 @@ export function ProjectForm() {
   const hasErrors = useMemo(() => Object.keys(errors).length > 0, [errors]);
 
   return (
-    <form onSubmit={handleSubmit} className="max-w-md space-y-4">
+    <form onSubmit={handleSubmit} className="max-w-md space-y-5">
       <FieldGroup>
         <Field>
           <FieldLabel htmlFor="title">Título</FieldLabel>
@@ -63,6 +63,7 @@ export function ProjectForm() {
             id="title"
             value={title}
             onChange={(e) => setTitle(e.target.value)}
+            placeholder="Nome do projeto"
           />
           {errors.title && <FieldError>{errors.title}</FieldError>}
         </Field>
@@ -73,11 +74,12 @@ export function ProjectForm() {
             id="description"
             value={description}
             onChange={(e) => setDescription(e.target.value)}
+            placeholder="Detalhes do projeto"
           />
           <FieldDescription>Opcional</FieldDescription>
         </Field>
 
-        <div className="grid grid-cols-2 gap-2">
+        <div className="grid grid-cols-2 gap-4">
           <Field>
             <FieldLabel htmlFor="startDate">Início</FieldLabel>
             <Input
@@ -100,7 +102,7 @@ export function ProjectForm() {
         </div>
 
         <Field>
-          <Button type="submit" disabled={mutation.isPending || hasErrors}>
+          <Button type="submit" disabled={mutation.isPending || hasErrors} className="w-full">
             {mutation.isPending ? "Criando..." : "Criar projeto"}
           </Button>
           {errors.submit ? <FieldError>{errors.submit}</FieldError> : null}

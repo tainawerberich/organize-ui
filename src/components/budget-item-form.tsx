@@ -7,6 +7,13 @@ import {
   FieldLabel,
 } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { parseZodErrors } from "@/lib/form-utils";
 import { budgetItemSchema, type BudgetItemFormData } from "@/lib/schemas";
 import { createBudgetItem } from "@/services/budget";
@@ -68,22 +75,22 @@ export function BudgetItemForm() {
   const hasErrors = useMemo(() => Object.keys(errors).length > 0, [errors]);
 
   return (
-    <form onSubmit={handleSubmit} className="max-w-md space-y-4">
+    <form onSubmit={handleSubmit} className="max-w-md space-y-5">
       <FieldGroup>
         <Field>
           <FieldLabel htmlFor="project">Projeto</FieldLabel>
-          <select
-            id="project"
-            className="w-full rounded-md border p-2"
-            value={projectId}
-            onChange={(e) => setProjectId(parseInt(e.target.value))}
-          >
-            {projects?.map((p) => (
-              <option key={p.id} value={p.id}>
-                {p.title}
-              </option>
-            ))}
-          </select>
+          <Select value={projectId?.toString()} onValueChange={(value) => setProjectId(parseInt(value))}>
+            <SelectTrigger id="project">
+              <SelectValue placeholder="Selecione um projeto" />
+            </SelectTrigger>
+            <SelectContent>
+              {projects?.map((p) => (
+                <SelectItem key={p.id} value={p.id.toString()}>
+                  {p.title}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
           {errors.projectId && <FieldError>{errors.projectId}</FieldError>}
         </Field>
 
@@ -93,6 +100,7 @@ export function BudgetItemForm() {
             id="title"
             value={title}
             onChange={(e) => setTitle(e.target.value)}
+            placeholder="Ex: Equipamento de TI"
           />
           {errors.title && <FieldError>{errors.title}</FieldError>}
         </Field>
@@ -105,6 +113,7 @@ export function BudgetItemForm() {
             step="0.01"
             value={amountPlanned}
             onChange={(e) => setAmountPlanned(e.target.value)}
+            placeholder="0.00"
           />
           {errors.amountPlanned && (
             <FieldError>{errors.amountPlanned}</FieldError>
@@ -117,6 +126,7 @@ export function BudgetItemForm() {
             id="category"
             value={category}
             onChange={(e) => setCategory(e.target.value)}
+            placeholder="Ex: TI, Infraestrutura..."
           />
         </Field>
 
@@ -126,25 +136,26 @@ export function BudgetItemForm() {
             id="notes"
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
+            placeholder="Detalhes opcionais"
           />
           <FieldDescription>Opcional</FieldDescription>
         </Field>
 
         <Field>
           <FieldLabel htmlFor="type">Tipo</FieldLabel>
-          <select
-            id="type"
-            className="w-full rounded-md border p-2"
-            value={itemType}
-            onChange={(e) => setItemType(e.target.value)}
-          >
-            <option value="custeio">Custeio</option>
-            <option value="capital">Capital</option>
-          </select>
+          <Select value={itemType} onValueChange={setItemType}>
+            <SelectTrigger id="type">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="custeio">Custeio</SelectItem>
+              <SelectItem value="capital">Capital</SelectItem>
+            </SelectContent>
+          </Select>
         </Field>
 
         <Field>
-          <Button type="submit" disabled={mutation.isPending || hasErrors}>
+          <Button type="submit" disabled={mutation.isPending || hasErrors} className="w-full">
             {mutation.isPending ? "Salvando..." : "Salvar item orçado"}
           </Button>
           {errors.submit && <FieldError>{errors.submit}</FieldError>}
