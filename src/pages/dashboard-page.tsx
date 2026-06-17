@@ -1,5 +1,4 @@
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+﻿import { Button } from "@/components/ui/button";
 import {
   Card,
   CardContent,
@@ -39,7 +38,9 @@ export function DashboardPage() {
             <img src="/logo.png" alt="Organize" className="h-10 w-auto" />
             <div>
               <p className="text-sm font-semibold">Organize</p>
-              <p className="text-xs text-muted-foreground">Dashboard Financeiro</p>
+              <p className="text-xs text-muted-foreground">
+                Dashboard Financeiro
+              </p>
             </div>
           </div>
 
@@ -52,8 +53,12 @@ export function DashboardPage() {
 
       <main className="flex-1 mx-auto max-w-7xl w-full space-y-8 p-6 overflow-y-auto">
         <div className="space-y-3">
-          <h1 className="text-3xl font-bold tracking-tight">Bem-vindo, {user.name}</h1>
-          <p className="text-muted-foreground">Acompanhe seus projetos, orçamentos e transações em tempo real.</p>
+          <h1 className="text-3xl font-bold tracking-tight">
+            Bem-vindo, {user.name}
+          </h1>
+          <p className="text-muted-foreground">
+            Acompanhe seus projetos, orçamentos e transações em tempo real.
+          </p>
         </div>
 
         <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
@@ -75,7 +80,9 @@ export function DashboardPage() {
           <Card className="border-border">
             <CardHeader className="pb-3">
               <div className="flex items-center justify-between">
-                <CardTitle className="text-sm font-medium">Transações</CardTitle>
+                <CardTitle className="text-sm font-medium">
+                  Transações
+                </CardTitle>
                 <Receipt className="size-4 text-accent" />
               </div>
             </CardHeader>
