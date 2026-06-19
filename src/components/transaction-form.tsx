@@ -107,12 +107,12 @@ export function TransactionForm() {
 
         <Field>
           <FieldLabel htmlFor="budgetItem">Item orçado (opcional)</FieldLabel>
-          <Select value={budgetItemId?.toString() ?? ""} onValueChange={(value) => setBudgetItemId(value ? parseInt(value) : undefined)}>
+          <Select value={budgetItemId?.toString() ?? "none"} onValueChange={(value) => setBudgetItemId(value !== "none" ? parseInt(value) : undefined)}>
             <SelectTrigger id="budgetItem">
-              <SelectValue placeholder="Selecione um item" />
+              <SelectValue placeholder="Selecione um item (opcional)" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="">— Nenhum —</SelectItem>
+              <SelectItem value="none">— Nenhum —</SelectItem>
               {budgetItems?.map((b) => (
                 <SelectItem key={b.id} value={b.id.toString()}>
                   {b.title} (R$ {b.amountPlanned})
