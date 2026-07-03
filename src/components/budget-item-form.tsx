@@ -75,11 +75,14 @@ export function BudgetItemForm() {
   const hasErrors = useMemo(() => Object.keys(errors).length > 0, [errors]);
 
   return (
-    <form onSubmit={handleSubmit} className="max-w-md space-y-5">
+    <form onSubmit={handleSubmit} className="w-full space-y-5">
       <FieldGroup>
         <Field>
           <FieldLabel htmlFor="project">Projeto</FieldLabel>
-          <Select value={projectId?.toString()} onValueChange={(value) => setProjectId(parseInt(value))}>
+          <Select
+            value={projectId?.toString()}
+            onValueChange={(value) => setProjectId(parseInt(value))}
+          >
             <SelectTrigger id="project">
               <SelectValue placeholder="Selecione um projeto" />
             </SelectTrigger>
@@ -155,7 +158,11 @@ export function BudgetItemForm() {
         </Field>
 
         <Field>
-          <Button type="submit" disabled={mutation.isPending || hasErrors} className="w-full">
+          <Button
+            type="submit"
+            disabled={mutation.isPending || hasErrors}
+            className="w-full"
+          >
             {mutation.isPending ? "Salvando..." : "Salvar item orçado"}
           </Button>
           {errors.submit && <FieldError>{errors.submit}</FieldError>}

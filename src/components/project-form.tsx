@@ -15,6 +15,7 @@ import { useMutation } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { ZodError } from "zod";
+import { DatePickerInput } from "./date-picker";
 
 export function ProjectForm() {
   const { user } = useAuth();
@@ -55,7 +56,7 @@ export function ProjectForm() {
   const hasErrors = useMemo(() => Object.keys(errors).length > 0, [errors]);
 
   return (
-    <form onSubmit={handleSubmit} className="max-w-md space-y-5">
+    <form onSubmit={handleSubmit} className="w-full space-y-5">
       <FieldGroup>
         <Field>
           <FieldLabel htmlFor="title">Título</FieldLabel>
@@ -82,27 +83,21 @@ export function ProjectForm() {
         <div className="grid grid-cols-2 gap-4">
           <Field>
             <FieldLabel htmlFor="startDate">Início</FieldLabel>
-            <Input
-              id="startDate"
-              type="date"
-              value={startDate}
-              onChange={(e) => setStartDate(e.target.value)}
-            />
+            <DatePickerInput />
           </Field>
 
           <Field>
             <FieldLabel htmlFor="endDate">Término</FieldLabel>
-            <Input
-              id="endDate"
-              type="date"
-              value={endDate}
-              onChange={(e) => setEndDate(e.target.value)}
-            />
+            <DatePickerInput />
           </Field>
         </div>
 
         <Field>
-          <Button type="submit" disabled={mutation.isPending || hasErrors} className="w-full">
+          <Button
+            type="submit"
+            disabled={mutation.isPending || hasErrors}
+            className="w-full"
+          >
             {mutation.isPending ? "Criando..." : "Criar projeto"}
           </Button>
           {errors.submit ? <FieldError>{errors.submit}</FieldError> : null}

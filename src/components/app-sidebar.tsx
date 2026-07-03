@@ -13,7 +13,6 @@ import {
   SidebarRail,
 } from "@/components/ui/sidebar";
 import { useAuth } from "@/contexts/auth-context";
-import { getProjects, type Project } from "@/services/projects";
 import {
   AudioLinesIcon,
   BookOpenIcon,
@@ -24,7 +23,6 @@ import {
   TerminalIcon,
   TerminalSquareIcon,
 } from "lucide-react";
-import { useEffect, useState } from "react";
 
 const data = {
   teams: [
@@ -146,17 +144,7 @@ const data = {
 
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   const user = useAuth();
-  const [projects, setProjects] = useState<Project[]>([]);
 
-  useEffect(() => {
-    async function loadProjects() {
-      const data = await getProjects();
-      console.log(data);
-      setProjects(data);
-    }
-
-    loadProjects();
-  }, []);
   return (
     <Sidebar collapsible="icon" {...props}>
       <SidebarHeader>

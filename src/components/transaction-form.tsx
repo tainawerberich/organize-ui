@@ -1,4 +1,5 @@
 import { Button } from "@/components/ui/button";
+import { CurrencyInput } from "@/components/ui/currency-input";
 import {
   Field,
   FieldError,
@@ -23,6 +24,7 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { ZodError } from "zod";
+import { DatePickerInput } from "./date-picker";
 
 export function TransactionForm() {
   const navigate = useNavigate();
@@ -86,11 +88,14 @@ export function TransactionForm() {
   const hasErrors = useMemo(() => Object.keys(errors).length > 0, [errors]);
 
   return (
-    <form onSubmit={handleSubmit} className="max-w-md space-y-5">
+    <form onSubmit={handleSubmit} className="w-full space-y-5">
       <FieldGroup>
         <Field>
           <FieldLabel htmlFor="project">Projeto</FieldLabel>
-          <Select value={projectId?.toString()} onValueChange={(value) => setProjectId(parseInt(value))}>
+          <Select
+            value={projectId?.toString()}
+            onValueChange={(value) => setProjectId(parseInt(value))}
+          >
             <SelectTrigger id="project">
               <SelectValue placeholder="Selecione um projeto" />
             </SelectTrigger>
@@ -107,7 +112,12 @@ export function TransactionForm() {
 
         <Field>
           <FieldLabel htmlFor="budgetItem">Item orçado (opcional)</FieldLabel>
-          <Select value={budgetItemId?.toString() ?? "none"} onValueChange={(value) => setBudgetItemId(value !== "none" ? parseInt(value) : undefined)}>
+          <Select
+            value={budgetItemId?.toString() ?? "none"}
+            onValueChange={(value) =>
+              setBudgetItemId(value !== "none" ? parseInt(value) : undefined)
+            }
+          >
             <SelectTrigger id="budgetItem">
               <SelectValue placeholder="Selecione um item (opcional)" />
             </SelectTrigger>
@@ -123,26 +133,21 @@ export function TransactionForm() {
         </Field>
 
         <Field>
-          <FieldLabel htmlFor="amount">Valor</FieldLabel>
-          <Input
+          <FieldLabel>Valor</FieldLabel>
+          <CurrencyInput
             id="amount"
-            type="number"
             step="0.01"
             value={amount}
             onChange={(e) => setAmount(e.target.value)}
             placeholder="0.00"
+            currency="R$"
           />
           {errors.amount && <FieldError>{errors.amount}</FieldError>}
         </Field>
 
         <Field>
-          <FieldLabel htmlFor="date">Data</FieldLabel>
-          <Input
-            id="date"
-            type="date"
-            value={date}
-            onChange={(e) => setDate(e.target.value)}
-          />
+          <FieldLabel>Data</FieldLabel>
+          <DatePickerInput />
         </Field>
 
         <Field>
@@ -169,7 +174,11 @@ export function TransactionForm() {
         </Field>
 
         <Field>
-          <Button type="submit" disabled={mutation.isPending || hasErrors} className="w-full">
+          <Button
+            type="submit"
+            disabled={mutation.isPending || hasErrors}
+            className="w-full"
+          >
             {mutation.isPending ? "Registrando..." : "Registrar transação"}
           </Button>
           {errors.submit && <FieldError>{errors.submit}</FieldError>}
