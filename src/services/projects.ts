@@ -27,3 +27,7 @@ export async function createProject(payload: CreateProjectRequest) {
   const { data } = await api.post<Project>("/Projects", payload);
   return data;
 }
+
+export async function deleteProject(id: number) {
+  await api.delete(`/Projects/${id}`);
+}

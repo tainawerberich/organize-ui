@@ -7,7 +7,8 @@ import {
   type ReactNode,
 } from "react";
 
-import type { User } from "@/services/users";
+import { readSession } from "@/services/api";
+import { revokeRefreshToken, type User } from "@/services/users";
 
 interface AuthContextValue {
   user: User | null;
@@ -43,6 +44,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   const handleLogout = () => {
+    // Revoga o refresh token no servidor (melhor esforço) antes de limpar a sessão
+    const session = readSession();
+    if (session?.refreshToken) {
+      revokeRefreshToken(session.refreshToken, session.accessToken).catch(() => {});
+    }
     setUser(null);
     localStorage.removeItem(USER_STORAGE_KEY);
   };

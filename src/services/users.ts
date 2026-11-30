@@ -5,6 +5,8 @@ export interface User {
   email: string;
   name: string;
   createdAt: string;
+  accessToken?: string;
+  refreshToken?: string;
 }
 
 export interface RegisterUserRequest {
@@ -58,4 +60,28 @@ export async function loginUser({ email, password }: LoginUserRequest) {
 export async function getDashboardSummary() {
   const { data } = await api.get<DashboardSummary>('/Dashboard/summary');
   return data;
+}
+
+export interface BudgetReportRow {
+  budgetItemId: number;
+  projectId: number;
+  title: string;
+  category?: string;
+  itemType: string;
+  planned: number;
+  realized: number;
+  balance: number;
+}
+
+export async function getBudgetReport() {
+  const { data } = await api.get<BudgetReportRow[]>('/Dashboard/budget-report');
+  return data;
+}
+
+export async function revokeRefreshToken(refreshToken: string, accessToken?: string) {
+  await api.post(
+    '/Users/revoke',
+    { refreshToken },
+    { headers: accessToken ? { Authorization: `Bearer ${accessToken}` } : {} },
+  );
 }
