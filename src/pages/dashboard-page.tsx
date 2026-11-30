@@ -1,4 +1,5 @@
-﻿import { Button } from "@/components/ui/button";
+﻿import { EmptyState, PageHeader, UsageBar } from "@/components/page-header";
+import { Button } from "@/components/ui/button";
 import {
   Card,
   CardContent,
@@ -6,198 +7,218 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { Skeleton } from "@/components/ui/skeleton";
 import { useAuth } from "@/contexts/auth-context";
+import { formatCurrency } from "@/lib/format";
 import { getBudgetReport, getDashboardSummary } from "@/services/users";
 import { useQuery } from "@tanstack/react-query";
-import { FolderKanban, LogOut, Receipt } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+import {
+  FolderKanbanIcon,
+  PiggyBankIcon,
+  PlusIcon,
+  ReceiptIcon,
+  TrendingDownIcon,
+  WalletIcon,
+} from "lucide-react";
+import type { ReactNode } from "react";
+import { Link } from "react-router-dom";
 
-const BRL = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
+function Kpi({
+  title,
+  icon,
+  value,
+  hint,
+  loading,
+  tone = "default",
+}: {
+  title: string;
+  icon: ReactNode;
+  value: string;
+  hint?: ReactNode;
+  loading: boolean;
+  tone?: "default" | "danger" | "success";
+}) {
+  const toneClass =
+    tone === "danger"
+      ? "text-destructive"
+      : tone === "success"
+        ? "text-emerald-500"
+        : "";
+  return (
+    <Card>
+      <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+        <CardTitle className="text-sm font-medium text-muted-foreground">
+          {title}
+        </CardTitle>
+        <div className="flex size-8 items-center justify-center rounded-lg bg-primary/10 text-primary [&>svg]:size-4">
+          {icon}
+        </div>
+      </CardHeader>
+      <CardContent className="space-y-1">
+        {loading ? (
+          <Skeleton className="h-8 w-28" />
+        ) : (
+          <p className={`text-2xl font-semibold tracking-tight ${toneClass}`}>
+            {value}
+          </p>
+        )}
+        {hint && <div className="text-xs text-muted-foreground">{hint}</div>}
+      </CardContent>
+    </Card>
+  );
+}
 
 export function DashboardPage() {
-  const navigate = useNavigate();
-  const { user, logout } = useAuth();
+  const { user } = useAuth();
 
-  const { data: summary } = useQuery({
+  const summary = useQuery({
     queryKey: ["dashboard-summary"],
     queryFn: getDashboardSummary,
   });
-
-  const { data: report } = useQuery({
+  const report = useQuery({
     queryKey: ["budget-report"],
     queryFn: getBudgetReport,
   });
 
-  if (!user) return null;
-
-  function handleLogout() {
-    logout();
-    navigate("/login", { replace: true });
-  }
-
-  const createdAt = new Date(user.createdAt).toLocaleDateString("pt-BR");
+  const planned = summary.data?.totalPlanned ?? 0;
+  const realized = summary.data?.totalRealized ?? 0;
+  const usage = planned > 0 ? (realized / planned) * 100 : 0;
+  const balance = planned - realized;
+  const firstName = user?.name?.split(" ")[0] ?? "";
 
   return (
-    <div className="flex flex-col w-full h-full bg-background">
-      <header className="border-b border-border bg-card/50 backdrop-blur-sm shrink-0">
-        <div className="mx-auto flex max-w-7xl w-full items-center justify-between gap-4 px-6 py-4">
-          <div className="flex items-center gap-3">
-            <img src="/logo.png" alt="Organize" className="h-10 w-auto" />
-            <div>
-              <p className="text-sm font-semibold">Organize</p>
-              <p className="text-xs text-muted-foreground">
-                Dashboard Financeiro
-              </p>
+    <>
+      <PageHeader
+        title={`Olá, ${firstName}`}
+        description="Acompanhe o orçamento dos seus projetos de pesquisa."
+        actions={
+          <>
+            <Button variant="outline" asChild>
+              <Link to="/projects/new">
+                <PlusIcon /> Novo projeto
+              </Link>
+            </Button>
+            <Button asChild>
+              <Link to="/transactions/new">
+                <PlusIcon /> Nova transação
+              </Link>
+            </Button>
+          </>
+        }
+      />
+
+      {summary.isError && (
+        <p className="text-sm text-destructive">
+          Não foi possível carregar o resumo. Verifique a conexão com a API.
+        </p>
+      )}
+
+      <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <Kpi
+          title="Projetos"
+          icon={<FolderKanbanIcon />}
+          value={String(summary.data?.projectsCount ?? 0)}
+          hint="que você possui ou participa"
+          loading={summary.isLoading}
+        />
+        <Kpi
+          title="Transações"
+          icon={<ReceiptIcon />}
+          value={String(summary.data?.transactionsCount ?? 0)}
+          hint="movimentações registradas"
+          loading={summary.isLoading}
+        />
+        <Kpi
+          title="Orçado"
+          icon={<PiggyBankIcon />}
+          value={formatCurrency(planned)}
+          hint="soma dos itens de orçamento"
+          loading={summary.isLoading}
+        />
+        <Kpi
+          title="Realizado"
+          icon={<TrendingDownIcon />}
+          value={formatCurrency(realized)}
+          hint={planned > 0 ? `${usage.toFixed(0)}% do orçado` : "sem orçamento"}
+          loading={summary.isLoading}
+        />
+      </section>
+
+      <Card>
+        <CardHeader>
+          <div className="flex flex-wrap items-start justify-between gap-2">
+            <div className="space-y-1">
+              <CardTitle>Execução do orçamento</CardTitle>
+              <CardDescription>
+                Despesas lançadas em cada item, comparadas ao valor orçado
+              </CardDescription>
             </div>
-          </div>
-
-          <Button variant="outline" size="sm" onClick={handleLogout}>
-            <LogOut className="size-4" />
-            Sair
-          </Button>
-        </div>
-      </header>
-
-      <main className="flex-1 mx-auto max-w-7xl w-full space-y-8 p-6 overflow-y-auto">
-        <div className="space-y-3">
-          <h1 className="text-3xl font-bold tracking-tight">
-            Bem-vindo, {user.name}
-          </h1>
-          <p className="text-muted-foreground">
-            Acompanhe seus projetos, orçamentos e transações em tempo real.
-          </p>
-        </div>
-
-        <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
-          <Card className="border-border">
-            <CardHeader className="pb-3">
-              <div className="flex items-center justify-between">
-                <CardTitle className="text-sm font-medium">Projetos</CardTitle>
-                <FolderKanban className="size-4 text-primary" />
+            {planned > 0 && (
+              <div className="text-right text-sm">
+                <p className="text-muted-foreground">Saldo disponível</p>
+                <p
+                  className={`font-semibold ${balance < 0 ? "text-destructive" : "text-emerald-500"}`}
+                >
+                  {formatCurrency(balance)}
+                </p>
               </div>
-            </CardHeader>
-            <CardContent className="space-y-1">
-              <p className="text-2xl font-bold text-primary">
-                {summary ? summary.projectsCount : "—"}
-              </p>
-              <p className="text-xs text-muted-foreground">projetos ativos</p>
-            </CardContent>
-          </Card>
-
-          <Card className="border-border">
-            <CardHeader className="pb-3">
-              <div className="flex items-center justify-between">
-                <CardTitle className="text-sm font-medium">
-                  Transações
-                </CardTitle>
-                <Receipt className="size-4 text-accent" />
-              </div>
-            </CardHeader>
-            <CardContent className="space-y-1">
-              <p className="text-2xl font-bold text-accent">
-                {summary ? summary.transactionsCount : "—"}
-              </p>
-              <p className="text-xs text-muted-foreground">movimentações</p>
-            </CardContent>
-          </Card>
-
-          <Card className="border-border">
-            <CardHeader className="pb-3">
-              <div className="flex items-center justify-between">
-                <CardTitle className="text-sm font-medium">Orçado</CardTitle>
-                <div className="size-2 rounded-full bg-primary" />
-              </div>
-            </CardHeader>
-            <CardContent className="space-y-1">
-              <p className="text-2xl font-bold text-primary">
-                {summary
-                  ? new Intl.NumberFormat("pt-BR", {
-                      style: "currency",
-                      currency: "BRL",
-                      maximumFractionDigits: 0,
-                    }).format(summary.totalPlanned)
-                  : "—"}
-              </p>
-              <p className="text-xs text-muted-foreground">total planejado</p>
-            </CardContent>
-          </Card>
-
-          <Card className="border-border">
-            <CardHeader className="pb-3">
-              <div className="flex items-center justify-between">
-                <CardTitle className="text-sm font-medium">Realizado</CardTitle>
-                <div className="size-2 rounded-full bg-destructive" />
-              </div>
-            </CardHeader>
-            <CardContent className="space-y-1">
-              <p className="text-2xl font-bold text-destructive">
-                {summary
-                  ? new Intl.NumberFormat("pt-BR", {
-                      style: "currency",
-                      currency: "BRL",
-                      maximumFractionDigits: 0,
-                    }).format(summary.totalRealized)
-                  : "—"}
-              </p>
-              <p className="text-xs text-muted-foreground">total gasto</p>
-            </CardContent>
-          </Card>
-        </div>
-
-        <Card className="border-border">
-          <CardHeader>
-            <CardTitle>Informações da Conta</CardTitle>
-            <CardDescription>Detalhes sobre sua conta e adesão</CardDescription>
-          </CardHeader>
-          <CardContent className="grid gap-6 sm:grid-cols-2">
-            <div className="space-y-2">
-              <p className="text-sm text-muted-foreground">E-mail</p>
-              <p className="font-medium">{user.email}</p>
-            </div>
-            <div className="space-y-2">
-              <p className="text-sm text-muted-foreground">Membro desde</p>
-              <p className="font-medium">{createdAt}</p>
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader>
-            <CardTitle>Orçado × realizado por item</CardTitle>
-            <CardDescription>Despesas vinculadas a cada item de orçamento</CardDescription>
-          </CardHeader>
-          <CardContent className="overflow-x-auto">
-            {report && report.length > 0 ? (
-              <table className="w-full text-sm">
-                <thead>
-                  <tr className="border-b text-left text-muted-foreground">
-                    <th className="py-2 pr-4">Item</th>
-                    <th className="py-2 pr-4">Tipo</th>
-                    <th className="py-2 pr-4 text-right">Orçado</th>
-                    <th className="py-2 pr-4 text-right">Realizado</th>
-                    <th className="py-2 text-right">Saldo</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {report.map((r) => (
-                    <tr key={r.budgetItemId} className="border-b last:border-0">
-                      <td className="py-2 pr-4">{r.title}</td>
-                      <td className="py-2 pr-4 capitalize">{r.itemType}</td>
-                      <td className="py-2 pr-4 text-right">{BRL.format(r.planned)}</td>
-                      <td className="py-2 pr-4 text-right">{BRL.format(r.realized)}</td>
-                      <td className={"py-2 text-right " + (r.balance < 0 ? "text-destructive font-medium" : "")}>
-                        {BRL.format(r.balance)}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            ) : (
-              <p className="text-sm text-muted-foreground">Nenhum item de orçamento cadastrado.</p>
             )}
-          </CardContent>
-        </Card>
-      </main>
-    </div>
+          </div>
+        </CardHeader>
+        <CardContent>
+          {report.isLoading ? (
+            <div className="space-y-4">
+              <Skeleton className="h-12 w-full" />
+              <Skeleton className="h-12 w-full" />
+              <Skeleton className="h-12 w-full" />
+            </div>
+          ) : report.data && report.data.length > 0 ? (
+            <ul className="divide-y">
+              {report.data.map((row) => {
+                const pct = row.planned > 0 ? (row.realized / row.planned) * 100 : 0;
+                return (
+                  <li
+                    key={row.budgetItemId}
+                    className="grid gap-2 py-4 first:pt-0 last:pb-0 md:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)_auto] md:items-center md:gap-6"
+                  >
+                    <div className="min-w-0">
+                      <p className="truncate font-medium">{row.title}</p>
+                      <p className="text-xs capitalize text-muted-foreground">
+                        {row.itemType}
+                        {row.category ? ` · ${row.category}` : ""}
+                      </p>
+                    </div>
+                    <div className="space-y-1.5">
+                      <UsageBar value={pct} />
+                      <p className="text-xs text-muted-foreground">
+                        {formatCurrency(row.realized)} de{" "}
+                        {formatCurrency(row.planned)} ({pct.toFixed(0)}%)
+                      </p>
+                    </div>
+                    <p
+                      className={`text-sm font-medium md:text-right ${row.balance < 0 ? "text-destructive" : ""}`}
+                    >
+                      {row.balance < 0 ? "Estourou " : "Saldo "}
+                      {formatCurrency(Math.abs(row.balance))}
+                    </p>
+                  </li>
+                );
+              })}
+            </ul>
+          ) : (
+            <EmptyState
+              icon={<WalletIcon />}
+              title="Nenhum item de orçamento ainda"
+              description="Cadastre os itens de custeio e capital do projeto para acompanhar o quanto já foi gasto."
+              action={
+                <Button asChild>
+                  <Link to="/budget/new">Adicionar item</Link>
+                </Button>
+              }
+            />
+          )}
+        </CardContent>
+      </Card>
+    </>
   );
 }

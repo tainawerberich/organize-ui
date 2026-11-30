@@ -20,7 +20,7 @@ import { transactionSchema, type TransactionFormData } from "@/lib/schemas";
 import { getBudgetItems } from "@/services/budget";
 import { getProjects } from "@/services/projects";
 import { createTransaction } from "@/services/transactions";
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { ZodError } from "zod";
@@ -28,6 +28,7 @@ import { DatePickerInput } from "./date-picker";
 
 export function TransactionForm() {
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const { user } = useAuth();
 
   const { data: projects } = useQuery({
@@ -58,7 +59,12 @@ export function TransactionForm() {
 
   const mutation = useMutation({
     mutationFn: (payload: TransactionFormData) => createTransaction(payload),
-    onSuccess: () => navigate("/dashboard"),
+    onSuccess: () => {
+      for (const key of ["transactions", "budget-report", "dashboard-summary"]) {
+        queryClient.invalidateQueries({ queryKey: [key] });
+      }
+      navigate("/transactions");
+    },
     onError: () => setErrors({ submit: "Erro ao registrar a transação" }),
   });
 

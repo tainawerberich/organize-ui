@@ -105,7 +105,7 @@ export function AuthPage() {
     <div className="flex min-h-svh flex-col items-center justify-center gap-6 bg-background p-6 md:p-10">
       <div className="flex w-full max-w-sm flex-col gap-8">
         <div className="flex flex-col items-center gap-4">
-          <img src="/logo.png" alt="Organize" />
+          <img src="/logo.png" alt="Organize" className="h-16 w-auto" />
         </div>
 
         <LoginForm
