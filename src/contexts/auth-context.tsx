@@ -7,8 +7,8 @@ import {
   type ReactNode,
 } from "react";
 
-import type { User } from "@/services/users";
-import { clearAuthToken, getAuthToken } from "@/services/api";
+import { readSession } from "@/services/api";
+import { revokeRefreshToken, type User } from "@/services/users";
 
 interface AuthContextValue {
   user: User | null;
@@ -25,18 +25,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
-  // Load user from localStorage on mount if token exists
+  // Load user from localStorage on mount
   useEffect(() => {
-    const token = getAuthToken();
     const storedUser = localStorage.getItem(USER_STORAGE_KEY);
-    
-    if (token && storedUser) {
+    if (storedUser) {
       try {
         setUser(JSON.parse(storedUser));
       } catch (error) {
         console.error("Failed to parse stored user:", error);
         localStorage.removeItem(USER_STORAGE_KEY);
-        clearAuthToken();
       }
     }
     setIsLoading(false);
@@ -48,9 +45,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   const handleLogout = () => {
+    // Revoga o refresh token no servidor (melhor esforço) antes de limpar a sessão
+    const session = readSession();
+    if (session?.refreshToken) {
+      revokeRefreshToken(session.refreshToken, session.accessToken).catch(() => {});
+    }
     setUser(null);
     localStorage.removeItem(USER_STORAGE_KEY);
-    clearAuthToken();
   };
 
   const value = useMemo(
@@ -59,7 +60,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       login: handleLogin,
       logout: handleLogout,
       isLoading,
-      isAuthenticated: !!user && !!getAuthToken(),
+      isAuthenticated: !!user?.accessToken,
     }),
     [user, isLoading],
   );

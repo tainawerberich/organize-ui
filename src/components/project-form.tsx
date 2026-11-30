@@ -83,12 +83,12 @@ export function ProjectForm() {
         <div className="grid grid-cols-2 gap-4">
           <Field>
             <FieldLabel htmlFor="startDate">Início</FieldLabel>
-            <DatePickerInput />
+            <DatePickerInput id="startDate" value={startDate} onChange={setStartDate} />
           </Field>
 
           <Field>
             <FieldLabel htmlFor="endDate">Término</FieldLabel>
-            <DatePickerInput />
+            <DatePickerInput id="endDate" value={endDate} onChange={setEndDate} />
           </Field>
         </div>
 

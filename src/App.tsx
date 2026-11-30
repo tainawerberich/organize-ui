@@ -6,6 +6,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { AuthPage } from "@/pages/auth-page";
 import { DashboardPage } from "@/pages/dashboard-page";
 import NewBudgetItemPage from "@/pages/new-budget-item-page";
+import ProjectsPage from "@/pages/projects-page";
 import NewProjectPage from "@/pages/new-project-page";
 import NewTransactionPage from "@/pages/new-transaction-page";
 import { Route, Routes } from "react-router-dom";
@@ -29,6 +30,7 @@ function App() {
       <Route element={<ProtectedRoute />}>
         <Route element={<ProtectedLayout />}>
           <Route path="/dashboard" element={<DashboardPage />} />
+          <Route path="/projects" element={<ProjectsPage />} />
           <Route path="/projects/new" element={<NewProjectPage />} />
           <Route path="/budget/new" element={<NewBudgetItemPage />} />
           <Route path="/transactions/new" element={<NewTransactionPage />} />

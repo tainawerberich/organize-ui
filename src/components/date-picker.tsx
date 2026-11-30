@@ -37,27 +37,60 @@ function isValidDate(date: Date | undefined) {
   return !isNaN(date.getTime());
 }
 
-export function DatePickerInput() {
+function toIso(date: Date) {
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, "0");
+  const d = String(date.getDate()).padStart(2, "0");
+  return `${y}-${m}-${d}`;
+}
+
+// Aceita dd/mm/aaaa digitado
+function parseBr(text: string): Date | undefined {
+  const match = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(text.trim());
+  if (!match) return undefined;
+  const date = new Date(Number(match[3]), Number(match[2]) - 1, Number(match[1]));
+  return isValidDate(date) && date.getDate() === Number(match[1]) ? date : undefined;
+}
+
+function fromIso(iso: string | undefined): Date | undefined {
+  if (!iso) return undefined;
+  const [y, m, d] = iso.split("-").map(Number);
+  return y && m && d ? new Date(y, m - 1, d) : undefined;
+}
+
+interface DatePickerInputProps {
+  /** Data no formato aaaa-mm-dd (vazio = sem data) */
+  value?: string;
+  onChange?: (isoDate: string) => void;
+  id?: string;
+}
+
+export function DatePickerInput({ value: valueProp = "", onChange, id }: DatePickerInputProps) {
   const [open, setOpen] = React.useState(false);
-  const [date, setDate] = React.useState<Date | undefined>(
-    new Date("01-06-2025"),
-  );
+  const date = fromIso(valueProp);
   const [month, setMonth] = React.useState<Date | undefined>(date);
   const [value, setValue] = React.useState(formatDate(date));
+
+  // Mantém o texto em sincronia se o pai limpar ou trocar a data
+  React.useEffect(() => {
+    setValue(formatDate(fromIso(valueProp)));
+  }, [valueProp]);
 
   return (
     <Field className="mx-auto w-48">
       <InputGroup>
         <InputGroupInput
-          id="date-required"
+          id={id ?? "date-required"}
           value={value}
           placeholder="01/12/2025"
           onChange={(e: any) => {
-            const date = new Date(e.target.value);
+            const typed = parseBr(e.target.value);
             setValue(e.target.value);
-            if (isValidDate(date)) {
-              setDate(date);
-              setMonth(date);
+            if (typed) {
+              setMonth(typed);
+              onChange?.(toIso(typed));
+            } else if (e.target.value === "") {
+              onChange?.("");
             }
           }}
           onKeyDown={(e: any) => {
@@ -92,9 +125,9 @@ export function DatePickerInput() {
                 month={month}
                 locale={ptBR}
                 onMonthChange={setMonth}
-                onSelect={(date) => {
-                  setDate(date);
-                  setValue(formatDate(date));
+                onSelect={(selected) => {
+                  setValue(formatDate(selected));
+                  onChange?.(selected ? toIso(selected) : "");
                   setOpen(false);
                 }}
               />

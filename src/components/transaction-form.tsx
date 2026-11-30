@@ -147,7 +147,7 @@ export function TransactionForm() {
 
         <Field>
           <FieldLabel>Data</FieldLabel>
-          <DatePickerInput />
+          <DatePickerInput id="date" value={date} onChange={setDate} />
         </Field>
 
         <Field>

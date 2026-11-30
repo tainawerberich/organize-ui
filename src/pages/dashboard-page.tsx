@@ -7,10 +7,12 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { useAuth } from "@/contexts/auth-context";
-import { getDashboardSummary } from "@/services/users";
+import { getBudgetReport, getDashboardSummary } from "@/services/users";
 import { useQuery } from "@tanstack/react-query";
 import { FolderKanban, LogOut, Receipt } from "lucide-react";
 import { useNavigate } from "react-router-dom";
+
+const BRL = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
 
 export function DashboardPage() {
   const navigate = useNavigate();
@@ -19,6 +21,11 @@ export function DashboardPage() {
   const { data: summary } = useQuery({
     queryKey: ["dashboard-summary"],
     queryFn: getDashboardSummary,
+  });
+
+  const { data: report } = useQuery({
+    queryKey: ["budget-report"],
+    queryFn: getBudgetReport,
   });
 
   if (!user) return null;
@@ -151,6 +158,43 @@ export function DashboardPage() {
               <p className="text-sm text-muted-foreground">Membro desde</p>
               <p className="font-medium">{createdAt}</p>
             </div>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle>Orçado × realizado por item</CardTitle>
+            <CardDescription>Despesas vinculadas a cada item de orçamento</CardDescription>
+          </CardHeader>
+          <CardContent className="overflow-x-auto">
+            {report && report.length > 0 ? (
+              <table className="w-full text-sm">
+                <thead>
+                  <tr className="border-b text-left text-muted-foreground">
+                    <th className="py-2 pr-4">Item</th>
+                    <th className="py-2 pr-4">Tipo</th>
+                    <th className="py-2 pr-4 text-right">Orçado</th>
+                    <th className="py-2 pr-4 text-right">Realizado</th>
+                    <th className="py-2 text-right">Saldo</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {report.map((r) => (
+                    <tr key={r.budgetItemId} className="border-b last:border-0">
+                      <td className="py-2 pr-4">{r.title}</td>
+                      <td className="py-2 pr-4 capitalize">{r.itemType}</td>
+                      <td className="py-2 pr-4 text-right">{BRL.format(r.planned)}</td>
+                      <td className="py-2 pr-4 text-right">{BRL.format(r.realized)}</td>
+                      <td className={"py-2 text-right " + (r.balance < 0 ? "text-destructive font-medium" : "")}>
+                        {BRL.format(r.balance)}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            ) : (
+              <p className="text-sm text-muted-foreground">Nenhum item de orçamento cadastrado.</p>
+            )}
           </CardContent>
         </Card>
       </main>

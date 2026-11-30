@@ -1,10 +1,25 @@
-import axios from "axios";
+import axios, { type InternalAxiosRequestConfig } from "axios";
 
 const API_BASE_URL =
   import.meta.env.VITE_API_BASE_URL ?? "http://localhost:5175";
 
-const TOKEN_STORAGE_KEY = "auth_token";
-const REFRESH_TOKEN_STORAGE_KEY = "refresh_token";
+export const USER_STORAGE_KEY = "auth_user";
+
+interface StoredSession {
+  accessToken?: string;
+  refreshToken?: string;
+  [key: string]: unknown;
+}
+
+export function readSession(): StoredSession | null {
+  const raw = localStorage.getItem(USER_STORAGE_KEY);
+  if (!raw) return null;
+  try {
+    return JSON.parse(raw) as StoredSession;
+  } catch {
+    return null;
+  }
+}
 
 export const api = axios.create({
   baseURL: API_BASE_URL,
@@ -13,83 +28,60 @@ export const api = axios.create({
   },
 });
 
-// Request interceptor to add token to headers
-api.interceptors.request.use(
-  (config) => {
-    const token = localStorage.getItem(TOKEN_STORAGE_KEY);
-    if (token) {
-      config.headers.Authorization = `Bearer ${token}`;
-    }
-    return config;
-  },
-  (error) => {
-    return Promise.reject(error);
-  }
-);
+// Envia o JWT em todas as requisições
+api.interceptors.request.use((config) => {
+  const token = readSession()?.accessToken;
+  if (token) config.headers.Authorization = `Bearer ${token}`;
+  return config;
+});
 
-// Response interceptor to handle 401 and refresh tokens
+// Em 401, tenta renovar o token uma vez e repete a requisição; se falhar, encerra a sessão
+let refreshing: Promise<string | null> | null = null;
+
+async function refreshSession(): Promise<string | null> {
+  const session = readSession();
+  if (!session?.accessToken || !session.refreshToken) return null;
+  try {
+    // axios "puro" para não cair no próprio interceptor
+    const { data } = await axios.post(`${API_BASE_URL}/Users/refresh`, {
+      accessToken: session.accessToken,
+      refreshToken: session.refreshToken,
+    });
+    localStorage.setItem(USER_STORAGE_KEY, JSON.stringify({ ...session, ...data }));
+    return data.accessToken as string;
+  } catch {
+    return null;
+  }
+}
+
 api.interceptors.response.use(
   (response) => response,
   async (error) => {
-    const originalRequest = error.config;
+    const original = error.config as
+      | (InternalAxiosRequestConfig & { _retried?: boolean })
+      | undefined;
 
-    if (
-      error.response?.status === 401 &&
-      !originalRequest._retry &&
-      localStorage.getItem(REFRESH_TOKEN_STORAGE_KEY)
-    ) {
-      originalRequest._retry = true;
-
-      try {
-        const refreshToken = localStorage.getItem(REFRESH_TOKEN_STORAGE_KEY);
-        const response = await axios.post(
-          `${API_BASE_URL}/users/refresh-token`,
-          { refreshToken },
-          {
-            headers: {
-              "Content-Type": "application/json",
-            },
-          }
-        );
-
-        if (response.data.accessToken) {
-          localStorage.setItem(TOKEN_STORAGE_KEY, response.data.accessToken);
-          if (response.data.refreshToken) {
-            localStorage.setItem(REFRESH_TOKEN_STORAGE_KEY, response.data.refreshToken);
-          }
-
-          originalRequest.headers.Authorization = `Bearer ${response.data.accessToken}`;
-          return api(originalRequest);
-        }
-      } catch (refreshError) {
-        localStorage.removeItem(TOKEN_STORAGE_KEY);
-        localStorage.removeItem(REFRESH_TOKEN_STORAGE_KEY);
-        window.location.href = "/auth";
-        return Promise.reject(refreshError);
-      }
+    if (error.response?.status !== 401 || !original || original._retried) {
+      return Promise.reject(error);
+    }
+    // 401 do próprio login/cadastro/refresh é credencial errada, não sessão expirada
+    if (/\/Users\/(login|register|refresh)/.test(original.url ?? "")) {
+      return Promise.reject(error);
     }
 
-    if (error.response?.status === 401) {
-      localStorage.removeItem(TOKEN_STORAGE_KEY);
-      localStorage.removeItem(REFRESH_TOKEN_STORAGE_KEY);
-      window.location.href = "/auth";
+    original._retried = true;
+    refreshing ??= refreshSession().finally(() => {
+      refreshing = null;
+    });
+    const newToken = await refreshing;
+
+    if (newToken) {
+      original.headers.Authorization = `Bearer ${newToken}`;
+      return api(original);
     }
 
+    localStorage.removeItem(USER_STORAGE_KEY);
+    window.location.assign("/login");
     return Promise.reject(error);
-  }
+  },
 );
-
-export function setAuthToken(token: string, refreshToken: string) {
-  localStorage.setItem(TOKEN_STORAGE_KEY, token);
-  localStorage.setItem(REFRESH_TOKEN_STORAGE_KEY, refreshToken);
-}
-
-export function clearAuthToken() {
-  localStorage.removeItem(TOKEN_STORAGE_KEY);
-  localStorage.removeItem(REFRESH_TOKEN_STORAGE_KEY);
-}
-
-export function getAuthToken() {
-  return localStorage.getItem(TOKEN_STORAGE_KEY);
-}
-
