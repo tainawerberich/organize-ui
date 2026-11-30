@@ -9,7 +9,6 @@ import { getApiErrorMessage } from "@/lib/api-error";
 import { parseZodErrors } from "@/lib/form-utils";
 import { loginSchema, registerSchema } from "@/lib/schemas";
 import { loginUser, registerUser } from "@/services/users";
-import { LayoutDashboard } from "lucide-react";
 
 export function AuthPage() {
   const navigate = useNavigate();
@@ -103,15 +102,10 @@ export function AuthPage() {
   );
 
   return (
-    <div className="flex min-h-svh flex-col items-center justify-center gap-6 bg-muted p-6 md:p-10">
-      <div className="flex w-full max-w-sm flex-col gap-6">
-        <div className="flex items-center gap-3">
-          <div className="flex size-9 items-center justify-center rounded-lg bg-primary/10 text-primary">
-            <LayoutDashboard className="size-5" />
-          </div>
-          <div>
-            <p className="text-sm font-medium">Organize</p>
-          </div>
+    <div className="flex min-h-svh flex-col items-center justify-center gap-6 bg-background p-6 md:p-10">
+      <div className="flex w-full max-w-sm flex-col gap-8">
+        <div className="flex flex-col items-center gap-4">
+          <img src="/logo.png" alt="Organize" />
         </div>
 
         <LoginForm

@@ -15,6 +15,7 @@ import { useMutation } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { ZodError } from "zod";
+import { DatePickerInput } from "./date-picker";
 
 export function ProjectForm() {
   const { user } = useAuth();
@@ -55,7 +56,7 @@ export function ProjectForm() {
   const hasErrors = useMemo(() => Object.keys(errors).length > 0, [errors]);
 
   return (
-    <form onSubmit={handleSubmit} className="max-w-md space-y-4">
+    <form onSubmit={handleSubmit} className="w-full space-y-5">
       <FieldGroup>
         <Field>
           <FieldLabel htmlFor="title">Título</FieldLabel>
@@ -63,6 +64,7 @@ export function ProjectForm() {
             id="title"
             value={title}
             onChange={(e) => setTitle(e.target.value)}
+            placeholder="Nome do projeto"
           />
           {errors.title && <FieldError>{errors.title}</FieldError>}
         </Field>
@@ -73,34 +75,29 @@ export function ProjectForm() {
             id="description"
             value={description}
             onChange={(e) => setDescription(e.target.value)}
+            placeholder="Detalhes do projeto"
           />
           <FieldDescription>Opcional</FieldDescription>
         </Field>
 
-        <div className="grid grid-cols-2 gap-2">
+        <div className="grid grid-cols-2 gap-4">
           <Field>
             <FieldLabel htmlFor="startDate">Início</FieldLabel>
-            <Input
-              id="startDate"
-              type="date"
-              value={startDate}
-              onChange={(e) => setStartDate(e.target.value)}
-            />
+            <DatePickerInput id="startDate" value={startDate} onChange={setStartDate} />
           </Field>
 
           <Field>
             <FieldLabel htmlFor="endDate">Término</FieldLabel>
-            <Input
-              id="endDate"
-              type="date"
-              value={endDate}
-              onChange={(e) => setEndDate(e.target.value)}
-            />
+            <DatePickerInput id="endDate" value={endDate} onChange={setEndDate} />
           </Field>
         </div>
 
         <Field>
-          <Button type="submit" disabled={mutation.isPending || hasErrors}>
+          <Button
+            type="submit"
+            disabled={mutation.isPending || hasErrors}
+            className="w-full"
+          >
             {mutation.isPending ? "Criando..." : "Criar projeto"}
           </Button>
           {errors.submit ? <FieldError>{errors.submit}</FieldError> : null}

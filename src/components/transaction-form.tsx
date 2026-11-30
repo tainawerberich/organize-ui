@@ -1,4 +1,5 @@
 import { Button } from "@/components/ui/button";
+import { CurrencyInput } from "@/components/ui/currency-input";
 import {
   Field,
   FieldError,
@@ -6,6 +7,13 @@ import {
   FieldLabel,
 } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { useAuth } from "@/contexts/auth-context";
 import { parseZodErrors } from "@/lib/form-utils";
 import { transactionSchema, type TransactionFormData } from "@/lib/schemas";
@@ -16,6 +24,7 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { ZodError } from "zod";
+import { DatePickerInput } from "./date-picker";
 
 export function TransactionForm() {
   const navigate = useNavigate();
@@ -79,66 +88,66 @@ export function TransactionForm() {
   const hasErrors = useMemo(() => Object.keys(errors).length > 0, [errors]);
 
   return (
-    <form onSubmit={handleSubmit} className="max-w-md space-y-4">
+    <form onSubmit={handleSubmit} className="w-full space-y-5">
       <FieldGroup>
         <Field>
           <FieldLabel htmlFor="project">Projeto</FieldLabel>
-          <select
-            id="project"
-            className="w-full rounded-md border p-2"
-            value={projectId}
-            onChange={(e) => setProjectId(parseInt(e.target.value))}
+          <Select
+            value={projectId?.toString()}
+            onValueChange={(value) => setProjectId(parseInt(value))}
           >
-            {projects?.map((p) => (
-              <option key={p.id} value={p.id}>
-                {p.title}
-              </option>
-            ))}
-          </select>
+            <SelectTrigger id="project">
+              <SelectValue placeholder="Selecione um projeto" />
+            </SelectTrigger>
+            <SelectContent>
+              {projects?.map((p) => (
+                <SelectItem key={p.id} value={p.id.toString()}>
+                  {p.title}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
           {errors.projectId && <FieldError>{errors.projectId}</FieldError>}
         </Field>
 
         <Field>
           <FieldLabel htmlFor="budgetItem">Item orçado (opcional)</FieldLabel>
-          <select
-            id="budgetItem"
-            className="w-full rounded-md border p-2"
-            value={budgetItemId ?? ""}
-            onChange={(e) =>
-              setBudgetItemId(
-                e.target.value ? parseInt(e.target.value) : undefined,
-              )
+          <Select
+            value={budgetItemId?.toString() ?? "none"}
+            onValueChange={(value) =>
+              setBudgetItemId(value !== "none" ? parseInt(value) : undefined)
             }
           >
-            <option value="">— Nenhum —</option>
-            {budgetItems?.map((b) => (
-              <option key={b.id} value={b.id}>
-                {b.title} (R$ {b.amountPlanned})
-              </option>
-            ))}
-          </select>
+            <SelectTrigger id="budgetItem">
+              <SelectValue placeholder="Selecione um item (opcional)" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="none">— Nenhum —</SelectItem>
+              {budgetItems?.map((b) => (
+                <SelectItem key={b.id} value={b.id.toString()}>
+                  {b.title} (R$ {b.amountPlanned})
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
         </Field>
 
         <Field>
-          <FieldLabel htmlFor="amount">Valor</FieldLabel>
-          <Input
+          <FieldLabel>Valor</FieldLabel>
+          <CurrencyInput
             id="amount"
-            type="number"
             step="0.01"
             value={amount}
             onChange={(e) => setAmount(e.target.value)}
+            placeholder="0.00"
+            currency="R$"
           />
           {errors.amount && <FieldError>{errors.amount}</FieldError>}
         </Field>
 
         <Field>
-          <FieldLabel htmlFor="date">Data</FieldLabel>
-          <Input
-            id="date"
-            type="date"
-            value={date}
-            onChange={(e) => setDate(e.target.value)}
-          />
+          <FieldLabel>Data</FieldLabel>
+          <DatePickerInput id="date" value={date} onChange={setDate} />
         </Field>
 
         <Field>
@@ -147,24 +156,29 @@ export function TransactionForm() {
             id="description"
             value={description}
             onChange={(e) => setDescription(e.target.value)}
+            placeholder="Ex: Compra de material..."
           />
         </Field>
 
         <Field>
           <FieldLabel htmlFor="type">Tipo</FieldLabel>
-          <select
-            id="type"
-            className="w-full rounded-md border p-2"
-            value={type}
-            onChange={(e) => setType(e.target.value)}
-          >
-            <option value="expense">Despesa</option>
-            <option value="revenue">Receita</option>
-          </select>
+          <Select value={type} onValueChange={setType}>
+            <SelectTrigger id="type">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="expense">Despesa</SelectItem>
+              <SelectItem value="revenue">Receita</SelectItem>
+            </SelectContent>
+          </Select>
         </Field>
 
         <Field>
-          <Button type="submit" disabled={mutation.isPending || hasErrors}>
+          <Button
+            type="submit"
+            disabled={mutation.isPending || hasErrors}
+            className="w-full"
+          >
             {mutation.isPending ? "Registrando..." : "Registrar transação"}
           </Button>
           {errors.submit && <FieldError>{errors.submit}</FieldError>}
