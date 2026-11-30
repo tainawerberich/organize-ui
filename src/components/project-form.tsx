@@ -11,7 +11,7 @@ import { useAuth } from "@/contexts/auth-context";
 import { parseZodErrors } from "@/lib/form-utils";
 import { projectSchema, type ProjectFormData } from "@/lib/schemas";
 import { createProject } from "@/services/projects";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { ZodError } from "zod";
@@ -20,6 +20,7 @@ import { DatePickerInput } from "./date-picker";
 export function ProjectForm() {
   const { user } = useAuth();
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [startDate, setStartDate] = useState("");
@@ -28,7 +29,12 @@ export function ProjectForm() {
 
   const mutation = useMutation({
     mutationFn: (payload: ProjectFormData) => createProject(payload),
-    onSuccess: () => navigate("/dashboard"),
+    onSuccess: () => {
+      for (const key of ["projects", "dashboard-summary"]) {
+        queryClient.invalidateQueries({ queryKey: [key] });
+      }
+      navigate("/projects");
+    },
     onError: () => setErrors({ submit: "Erro ao criar o projeto" }),
   });
 

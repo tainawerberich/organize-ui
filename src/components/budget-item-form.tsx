@@ -18,13 +18,14 @@ import { parseZodErrors } from "@/lib/form-utils";
 import { budgetItemSchema, type BudgetItemFormData } from "@/lib/schemas";
 import { createBudgetItem } from "@/services/budget";
 import { getProjects } from "@/services/projects";
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { ZodError } from "zod";
 
 export function BudgetItemForm() {
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const [projectId, setProjectId] = useState<number | undefined>(undefined);
   const [title, setTitle] = useState("");
   const [amountPlanned, setAmountPlanned] = useState("");
@@ -46,7 +47,12 @@ export function BudgetItemForm() {
 
   const mutation = useMutation({
     mutationFn: (payload: BudgetItemFormData) => createBudgetItem(payload),
-    onSuccess: () => navigate("/dashboard"),
+    onSuccess: () => {
+      for (const key of ["budget-items", "budget-report", "dashboard-summary"]) {
+        queryClient.invalidateQueries({ queryKey: [key] });
+      }
+      navigate("/budget");
+    },
     onError: () => setErrors({ submit: "Erro ao salvar o item" }),
   });
 
