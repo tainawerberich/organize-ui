@@ -1,0 +1,111 @@
+import { Button } from "@/components/ui/button";
+import {
+  Field,
+  FieldDescription,
+  FieldError,
+  FieldGroup,
+  FieldLabel,
+} from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
+import { useAuth } from "@/contexts/auth-context";
+import { parseZodErrors } from "@/lib/form-utils";
+import { projectSchema, type ProjectFormData } from "@/lib/schemas";
+import { createProject } from "@/services/projects";
+import { useMutation } from "@tanstack/react-query";
+import { useMemo, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { ZodError } from "zod";
+
+export function ProjectForm() {
+  const { user } = useAuth();
+  const navigate = useNavigate();
+  const [title, setTitle] = useState("");
+  const [description, setDescription] = useState("");
+  const [startDate, setStartDate] = useState("");
+  const [endDate, setEndDate] = useState("");
+  const [errors, setErrors] = useState<Record<string, string>>({});
+
+  const mutation = useMutation({
+    mutationFn: (payload: ProjectFormData) => createProject(payload),
+    onSuccess: () => navigate("/dashboard"),
+    onError: () => setErrors({ submit: "Erro ao criar o projeto" }),
+  });
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setErrors({});
+
+    try {
+      const payload = projectSchema.parse({
+        title: title.trim(),
+        description: description.trim() || undefined,
+        startDate: startDate || undefined,
+        endDate: endDate || undefined,
+        ownerId: user?.id,
+      });
+
+      await mutation.mutateAsync(payload);
+    } catch (error) {
+      if (error instanceof ZodError) {
+        setErrors(parseZodErrors(error));
+      }
+    }
+  };
+
+  const hasErrors = useMemo(() => Object.keys(errors).length > 0, [errors]);
+
+  return (
+    <form onSubmit={handleSubmit} className="max-w-md space-y-4">
+      <FieldGroup>
+        <Field>
+          <FieldLabel htmlFor="title">Título</FieldLabel>
+          <Input
+            id="title"
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+          />
+          {errors.title && <FieldError>{errors.title}</FieldError>}
+        </Field>
+
+        <Field>
+          <FieldLabel htmlFor="description">Descrição</FieldLabel>
+          <Input
+            id="description"
+            value={description}
+            onChange={(e) => setDescription(e.target.value)}
+          />
+          <FieldDescription>Opcional</FieldDescription>
+        </Field>
+
+        <div className="grid grid-cols-2 gap-2">
+          <Field>
+            <FieldLabel htmlFor="startDate">Início</FieldLabel>
+            <Input
+              id="startDate"
+              type="date"
+              value={startDate}
+              onChange={(e) => setStartDate(e.target.value)}
+            />
+          </Field>
+
+          <Field>
+            <FieldLabel htmlFor="endDate">Término</FieldLabel>
+            <Input
+              id="endDate"
+              type="date"
+              value={endDate}
+              onChange={(e) => setEndDate(e.target.value)}
+            />
+          </Field>
+        </div>
+
+        <Field>
+          <Button type="submit" disabled={mutation.isPending || hasErrors}>
+            {mutation.isPending ? "Criando..." : "Criar projeto"}
+          </Button>
+          {errors.submit ? <FieldError>{errors.submit}</FieldError> : null}
+        </Field>
+      </FieldGroup>
+    </form>
+  );
+}
