@@ -53,7 +53,7 @@ export async function createTransaction(payload: CreateTransactionRequest) {
 
 export async function updateTransaction(id: number, payload: Partial<CreateTransactionRequest>) {
   try {
-    const { data } = await api.put<Transaction>(`/Transactions/${id}`, payload);
+    const { data } = await api.put<Transaction>(`/Transactions/${id}`, { ...payload, id });
     return data;
   } catch (error: any) {
     console.error(`Erro ao atualizar transação ${id}:`, error);

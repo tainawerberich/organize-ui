@@ -17,3 +17,8 @@ export function initials(name?: string | null) {
   const last = parts.length > 1 ? parts[parts.length - 1][0] : "";
   return (first + last).toUpperCase();
 }
+
+// "2026-01-10T00:00:00" -> "2026-01-10" (valor usado pelo DatePickerInput)
+export function toDateInput(value?: string | null) {
+  return value ? value.slice(0, 10) : "";
+}

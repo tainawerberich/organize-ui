@@ -10,6 +10,7 @@ export function getApiErrorMessage(error: unknown, fallback: string) {
   if (isAxiosError(error)) {
     const data = error.response?.data as {
       title?: string;
+      message?: string;
       errors?: Record<string, string[]>;
     };
 
@@ -23,7 +24,7 @@ export function getApiErrorMessage(error: unknown, fallback: string) {
       return Object.values(data.errors).flat().join(" ");
     }
 
-    return data?.title ?? error.message;
+    return data?.message ?? data?.title ?? error.message;
   }
 
   if (error instanceof Error) {
