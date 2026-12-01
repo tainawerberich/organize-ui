@@ -179,7 +179,7 @@ export function DashboardPage() {
                 return (
                   <li
                     key={row.budgetItemId}
-                    className="grid gap-2 py-4 first:pt-0 last:pb-0 md:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)_auto] md:items-center md:gap-6"
+                    className="grid gap-2 py-4 first:pt-0 last:pb-0 md:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)_9.5rem] md:items-center md:gap-6"
                   >
                     <div className="min-w-0">
                       <p className="truncate font-medium">{row.title}</p>
@@ -195,12 +195,16 @@ export function DashboardPage() {
                         {formatCurrency(row.planned)} ({pct.toFixed(0)}%)
                       </p>
                     </div>
-                    <p
-                      className={`text-sm font-medium md:text-right ${row.balance < 0 ? "text-destructive" : ""}`}
-                    >
-                      {row.balance < 0 ? "Estourou " : "Saldo "}
-                      {formatCurrency(Math.abs(row.balance))}
-                    </p>
+                    <div className="flex items-baseline justify-between gap-2 md:block md:text-right">
+                      <p className="text-xs text-muted-foreground">
+                        {row.balance < 0 ? "Estourou" : "Saldo"}
+                      </p>
+                      <p
+                        className={`text-sm font-semibold tabular-nums ${row.balance < 0 ? "text-destructive" : ""}`}
+                      >
+                        {formatCurrency(Math.abs(row.balance))}
+                      </p>
+                    </div>
                   </li>
                 );
               })}
