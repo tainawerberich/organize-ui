@@ -7,10 +7,12 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getBudgetItem } from "@/services/budget";
 import { useQuery } from "@tanstack/react-query";
-import { useParams } from "react-router-dom";
+import { ArrowLeftIcon } from "lucide-react";
+import { Link, useParams } from "react-router-dom";
 
 export default function EditBudgetItemPage() {
   const id = Number(useParams().id);
@@ -22,6 +24,11 @@ export default function EditBudgetItemPage() {
 
   return (
     <>
+      <Button variant="ghost" size="sm" asChild className="-ml-2 w-fit">
+        <Link to="/budget">
+          <ArrowLeftIcon /> Voltar aos itens de orçamento
+        </Link>
+      </Button>
       <PageHeader title="Editar item de orçamento" description="Ajuste o valor planejado, a categoria ou o tipo do item." />
       {isLoading && <Skeleton className="h-72 w-full max-w-2xl rounded-xl" />}
       {isError && (

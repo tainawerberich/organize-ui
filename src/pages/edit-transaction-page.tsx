@@ -7,10 +7,12 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getTransaction } from "@/services/transactions";
 import { useQuery } from "@tanstack/react-query";
-import { useParams } from "react-router-dom";
+import { ArrowLeftIcon } from "lucide-react";
+import { Link, useParams } from "react-router-dom";
 
 export default function EditTransactionPage() {
   const id = Number(useParams().id);
@@ -22,6 +24,11 @@ export default function EditTransactionPage() {
 
   return (
     <>
+      <Button variant="ghost" size="sm" asChild className="-ml-2 w-fit">
+        <Link to="/transactions">
+          <ArrowLeftIcon /> Voltar às transações
+        </Link>
+      </Button>
       <PageHeader title="Editar transação" description="Corrija o valor, a data, a descrição ou o item vinculado." />
       {isLoading && <Skeleton className="h-72 w-full max-w-2xl rounded-xl" />}
       {isError && (
