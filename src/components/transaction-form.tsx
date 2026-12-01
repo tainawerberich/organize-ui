@@ -19,14 +19,16 @@ import { parseZodErrors } from "@/lib/form-utils";
 import { transactionSchema, type TransactionFormData } from "@/lib/schemas";
 import { getBudgetItems } from "@/services/budget";
 import { getProjects } from "@/services/projects";
-import { createTransaction } from "@/services/transactions";
+import { formatCurrency, toDateInput } from "@/lib/format";
+import { createTransaction, updateTransaction } from "@/services/transactions";
+import type { Transaction } from "@/types/api";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { ZodError } from "zod";
 import { DatePickerInput } from "./date-picker";
 
-export function TransactionForm() {
+export function TransactionForm({ transaction }: { transaction?: Transaction }) {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const { user } = useAuth();
@@ -37,18 +39,22 @@ export function TransactionForm() {
   });
 
   const { data: budgetItems } = useQuery({
-    queryKey: ["budgetItems"],
+    queryKey: ["budget-items"],
     queryFn: getBudgetItems,
   });
 
-  const [projectId, setProjectId] = useState<number | undefined>(undefined);
-  const [budgetItemId, setBudgetItemId] = useState<number | undefined>(
-    undefined,
+  const [projectId, setProjectId] = useState<number | undefined>(
+    transaction?.projectId,
   );
-  const [amount, setAmount] = useState("");
-  const [date, setDate] = useState("");
-  const [description, setDescription] = useState("");
-  const [type, setType] = useState("expense");
+  const [budgetItemId, setBudgetItemId] = useState<number | undefined>(
+    transaction?.budgetItemId ?? undefined,
+  );
+  const [amount, setAmount] = useState(
+    transaction ? Number(transaction.amount).toFixed(2) : "", // CurrencyInput espera 2 casas
+  );
+  const [date, setDate] = useState(toDateInput(transaction?.date));
+  const [description, setDescription] = useState(transaction?.description ?? "");
+  const [type, setType] = useState<string>(transaction?.type ?? "expense");
   const [errors, setErrors] = useState<Record<string, string>>({});
 
   useEffect(() => {
@@ -58,14 +64,17 @@ export function TransactionForm() {
   }, [projects, projectId]);
 
   const mutation = useMutation({
-    mutationFn: (payload: TransactionFormData) => createTransaction(payload),
+    mutationFn: (payload: TransactionFormData) =>
+      transaction
+        ? updateTransaction(transaction.id, payload)
+        : createTransaction(payload),
     onSuccess: () => {
       for (const key of ["transactions", "budget-report", "dashboard-summary"]) {
         queryClient.invalidateQueries({ queryKey: [key] });
       }
       navigate("/transactions");
     },
-    onError: () => setErrors({ submit: "Erro ao registrar a transação" }),
+    onError: () => setErrors({ submit: "Não foi possível salvar a transação" }),
   });
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -100,7 +109,11 @@ export function TransactionForm() {
           <FieldLabel htmlFor="project">Projeto</FieldLabel>
           <Select
             value={projectId?.toString()}
-            onValueChange={(value) => setProjectId(parseInt(value))}
+            onValueChange={(value) => {
+              setProjectId(parseInt(value));
+              setBudgetItemId(undefined); // o item precisa ser do mesmo projeto
+            }}
+            disabled={!!transaction}
           >
             <SelectTrigger id="project">
               <SelectValue placeholder="Selecione um projeto" />
@@ -129,11 +142,13 @@ export function TransactionForm() {
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="none">— Nenhum —</SelectItem>
-              {budgetItems?.map((b) => (
-                <SelectItem key={b.id} value={b.id.toString()}>
-                  {b.title} (R$ {b.amountPlanned})
-                </SelectItem>
-              ))}
+              {budgetItems
+                ?.filter((b) => b.projectId === projectId)
+                .map((b) => (
+                  <SelectItem key={b.id} value={b.id.toString()}>
+                    {b.title} ({formatCurrency(b.amountPlanned)})
+                  </SelectItem>
+                ))}
             </SelectContent>
           </Select>
         </Field>
@@ -185,7 +200,11 @@ export function TransactionForm() {
             disabled={mutation.isPending || hasErrors}
             className="w-full"
           >
-            {mutation.isPending ? "Registrando..." : "Registrar transação"}
+            {mutation.isPending
+              ? "Salvando..."
+              : transaction
+                ? "Salvar alterações"
+                : "Registrar transação"}
           </Button>
           {errors.submit && <FieldError>{errors.submit}</FieldError>}
         </Field>

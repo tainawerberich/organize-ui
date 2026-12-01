@@ -14,7 +14,14 @@ import { getApiErrorMessage } from "@/lib/api-error";
 import { formatDate } from "@/lib/format";
 import { deleteProject, getProjects } from "@/services/projects";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { CalendarIcon, FolderKanbanIcon, PlusIcon, Trash2Icon } from "lucide-react";
+import {
+  CalendarIcon,
+  FolderKanbanIcon,
+  PencilIcon,
+  PlusIcon,
+  Trash2Icon,
+  UsersIcon,
+} from "lucide-react";
 import { Link } from "react-router-dom";
 
 export default function ProjectsPage() {
@@ -96,7 +103,11 @@ export default function ProjectsPage() {
             <CardHeader>
               <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0 space-y-1">
-                  <CardTitle className="truncate text-base">{p.title}</CardTitle>
+                  <CardTitle className="truncate text-base">
+                    <Link to={`/projects/${p.id}`} className="hover:underline">
+                      {p.title}
+                    </Link>
+                  </CardTitle>
                   <CardDescription className="flex items-center gap-1.5">
                     <CalendarIcon className="size-3.5" />
                     {p.startDate || p.endDate
@@ -115,8 +126,19 @@ export default function ProjectsPage() {
               <p className="line-clamp-3 text-sm text-muted-foreground">
                 {p.description || "Sem descrição."}
               </p>
+              <div className="flex justify-end gap-1">
+                <Button variant="ghost" size="sm" asChild>
+                  <Link to={`/projects/${p.id}`}>
+                    <UsersIcon /> Membros e documentos
+                  </Link>
+                </Button>
+                <Button variant="ghost" size="icon" asChild aria-label={`Editar ${p.title}`}>
+                  <Link to={`/projects/${p.id}/edit`}>
+                    <PencilIcon />
+                  </Link>
+                </Button>
               {p.ownerId === user?.id && (
-                <div className="flex justify-end">
+                <>
                   <Button
                     variant="ghost"
                     size="sm"
@@ -126,8 +148,9 @@ export default function ProjectsPage() {
                   >
                     <Trash2Icon /> Excluir
                   </Button>
-                </div>
+                </>
               )}
+              </div>
             </CardContent>
           </Card>
         ))}

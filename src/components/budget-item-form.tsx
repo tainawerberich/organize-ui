@@ -16,22 +16,27 @@ import {
 } from "@/components/ui/select";
 import { parseZodErrors } from "@/lib/form-utils";
 import { budgetItemSchema, type BudgetItemFormData } from "@/lib/schemas";
-import { createBudgetItem } from "@/services/budget";
+import { createBudgetItem, updateBudgetItem } from "@/services/budget";
 import { getProjects } from "@/services/projects";
+import type { BudgetItem } from "@/types/api";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { ZodError } from "zod";
 
-export function BudgetItemForm() {
+export function BudgetItemForm({ item }: { item?: BudgetItem }) {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
-  const [projectId, setProjectId] = useState<number | undefined>(undefined);
-  const [title, setTitle] = useState("");
-  const [amountPlanned, setAmountPlanned] = useState("");
-  const [category, setCategory] = useState("");
-  const [notes, setNotes] = useState("");
-  const [itemType, setItemType] = useState("custeio");
+  const [projectId, setProjectId] = useState<number | undefined>(
+    item?.projectId,
+  );
+  const [title, setTitle] = useState(item?.title ?? "");
+  const [amountPlanned, setAmountPlanned] = useState(
+    item ? String(item.amountPlanned) : "",
+  );
+  const [category, setCategory] = useState(item?.category ?? "");
+  const [notes, setNotes] = useState(item?.notes ?? "");
+  const [itemType, setItemType] = useState<string>(item?.itemType ?? "custeio");
   const [errors, setErrors] = useState<Record<string, string>>({});
 
   const { data: projects } = useQuery({
@@ -46,14 +51,15 @@ export function BudgetItemForm() {
   }, [projects, projectId]);
 
   const mutation = useMutation({
-    mutationFn: (payload: BudgetItemFormData) => createBudgetItem(payload),
+    mutationFn: (payload: BudgetItemFormData) =>
+      item ? updateBudgetItem(item.id, payload) : createBudgetItem(payload),
     onSuccess: () => {
       for (const key of ["budget-items", "budget-report", "dashboard-summary"]) {
         queryClient.invalidateQueries({ queryKey: [key] });
       }
       navigate("/budget");
     },
-    onError: () => setErrors({ submit: "Erro ao salvar o item" }),
+    onError: () => setErrors({ submit: "Não foi possível salvar o item" }),
   });
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -88,6 +94,7 @@ export function BudgetItemForm() {
           <Select
             value={projectId?.toString()}
             onValueChange={(value) => setProjectId(parseInt(value))}
+            disabled={!!item}
           >
             <SelectTrigger id="project">
               <SelectValue placeholder="Selecione um projeto" />
@@ -169,7 +176,11 @@ export function BudgetItemForm() {
             disabled={mutation.isPending || hasErrors}
             className="w-full"
           >
-            {mutation.isPending ? "Salvando..." : "Salvar item orçado"}
+            {mutation.isPending
+              ? "Salvando..."
+              : item
+                ? "Salvar alterações"
+                : "Salvar item orçado"}
           </Button>
           {errors.submit && <FieldError>{errors.submit}</FieldError>}
         </Field>

@@ -8,7 +8,7 @@ import { formatCurrency } from "@/lib/format";
 import { deleteBudgetItem, getBudgetItems } from "@/services/budget";
 import { getProjects } from "@/services/projects";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { PiggyBankIcon, PlusIcon, Trash2Icon } from "lucide-react";
+import { PencilIcon, PiggyBankIcon, PlusIcon, Trash2Icon } from "lucide-react";
 import { Link } from "react-router-dom";
 
 export default function BudgetItemsPage() {
@@ -88,7 +88,7 @@ export default function BudgetItemsPage() {
                   <th className="px-4 py-3 font-medium">Projeto</th>
                   <th className="px-4 py-3 font-medium">Tipo</th>
                   <th className="px-4 py-3 text-right font-medium">Valor orçado</th>
-                  <th className="w-12 px-4 py-3" />
+                  <th className="w-24 px-4 py-3" />
                 </tr>
               </thead>
               <tbody>
@@ -111,7 +111,12 @@ export default function BudgetItemsPage() {
                     <td className="px-4 py-3 text-right font-medium tabular-nums">
                       {formatCurrency(item.amountPlanned)}
                     </td>
-                    <td className="px-4 py-3 text-right">
+                    <td className="whitespace-nowrap px-4 py-3 text-right">
+                      <Button variant="ghost" size="icon" asChild aria-label={`Editar ${item.title}`} className="text-muted-foreground">
+                        <Link to={`/budget/${item.id}/edit`}>
+                          <PencilIcon />
+                        </Link>
+                      </Button>
                       <Button
                         variant="ghost"
                         size="icon"

@@ -10,32 +10,35 @@ import { Input } from "@/components/ui/input";
 import { useAuth } from "@/contexts/auth-context";
 import { parseZodErrors } from "@/lib/form-utils";
 import { projectSchema, type ProjectFormData } from "@/lib/schemas";
-import { createProject } from "@/services/projects";
+import { toDateInput } from "@/lib/format";
+import { createProject, updateProject } from "@/services/projects";
+import type { Project } from "@/types/api";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { ZodError } from "zod";
 import { DatePickerInput } from "./date-picker";
 
-export function ProjectForm() {
+export function ProjectForm({ project }: { project?: Project }) {
   const { user } = useAuth();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
-  const [title, setTitle] = useState("");
-  const [description, setDescription] = useState("");
-  const [startDate, setStartDate] = useState("");
-  const [endDate, setEndDate] = useState("");
+  const [title, setTitle] = useState(project?.title ?? "");
+  const [description, setDescription] = useState(project?.description ?? "");
+  const [startDate, setStartDate] = useState(toDateInput(project?.startDate));
+  const [endDate, setEndDate] = useState(toDateInput(project?.endDate));
   const [errors, setErrors] = useState<Record<string, string>>({});
 
   const mutation = useMutation({
-    mutationFn: (payload: ProjectFormData) => createProject(payload),
+    mutationFn: (payload: ProjectFormData) =>
+      project ? updateProject(project.id, payload) : createProject(payload),
     onSuccess: () => {
-      for (const key of ["projects", "dashboard-summary"]) {
+      for (const key of ["projects", "project", "dashboard-summary"]) {
         queryClient.invalidateQueries({ queryKey: [key] });
       }
-      navigate("/projects");
+      navigate(project ? `/projects/${project.id}` : "/projects");
     },
-    onError: () => setErrors({ submit: "Erro ao criar o projeto" }),
+    onError: () => setErrors({ submit: "Não foi possível salvar o projeto" }),
   });
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -104,7 +107,11 @@ export function ProjectForm() {
             disabled={mutation.isPending || hasErrors}
             className="w-full"
           >
-            {mutation.isPending ? "Criando..." : "Criar projeto"}
+            {mutation.isPending
+              ? "Salvando..."
+              : project
+                ? "Salvar alterações"
+                : "Criar projeto"}
           </Button>
           {errors.submit ? <FieldError>{errors.submit}</FieldError> : null}
         </Field>

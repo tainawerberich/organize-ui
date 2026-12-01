@@ -84,6 +84,18 @@ export function DashboardPage() {
   const realized = summary.data?.totalRealized ?? 0;
   const usage = planned > 0 ? (realized / planned) * 100 : 0;
   const balance = planned - realized;
+  // Agrupa o relatório por categoria (itens sem categoria vão para "Sem categoria")
+  const byCategory = Object.values(
+    (report.data ?? []).reduce<
+      Record<string, { name: string; planned: number; realized: number }>
+    >((acc, row) => {
+      const name = row.category?.trim() || "Sem categoria";
+      acc[name] ??= { name, planned: 0, realized: 0 };
+      acc[name].planned += row.planned;
+      acc[name].realized += row.realized;
+      return acc;
+    }, {}),
+  ).sort((a, b) => b.planned - a.planned);
   const firstName = user?.name?.split(" ")[0] ?? "";
 
   return (
@@ -223,6 +235,34 @@ export function DashboardPage() {
           )}
         </CardContent>
       </Card>
+      {byCategory.length > 0 && (
+        <Card>
+          <CardHeader>
+            <CardTitle>Orçado × realizado por categoria</CardTitle>
+            <CardDescription>
+              Soma dos itens de cada categoria
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <ul className="space-y-4">
+              {byCategory.map((c) => {
+                const pct = c.planned > 0 ? (c.realized / c.planned) * 100 : 0;
+                return (
+                  <li key={c.name} className="space-y-1.5">
+                    <div className="flex items-baseline justify-between gap-2 text-sm">
+                      <span className="font-medium">{c.name}</span>
+                      <span className="tabular-nums text-muted-foreground">
+                        {formatCurrency(c.realized)} de {formatCurrency(c.planned)} ({pct.toFixed(0)}%)
+                      </span>
+                    </div>
+                    <UsageBar value={pct} />
+                  </li>
+                );
+              })}
+            </ul>
+          </CardContent>
+        </Card>
+      )}
     </>
   );
 }

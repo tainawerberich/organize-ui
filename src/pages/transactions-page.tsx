@@ -9,7 +9,7 @@ import { getBudgetItems } from "@/services/budget";
 import { getProjects } from "@/services/projects";
 import { deleteTransaction, getTransactions } from "@/services/transactions";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { PlusIcon, ReceiptIcon, Trash2Icon } from "lucide-react";
+import { PencilIcon, PlusIcon, ReceiptIcon, Trash2Icon } from "lucide-react";
 import { Link } from "react-router-dom";
 
 export default function TransactionsPage() {
@@ -94,7 +94,7 @@ export default function TransactionsPage() {
                   <th className="px-4 py-3 font-medium">Item</th>
                   <th className="px-4 py-3 font-medium">Tipo</th>
                   <th className="px-4 py-3 text-right font-medium">Valor</th>
-                  <th className="w-12 px-4 py-3" />
+                  <th className="w-24 px-4 py-3" />
                 </tr>
               </thead>
               <tbody>
@@ -117,7 +117,12 @@ export default function TransactionsPage() {
                       {t.type === "expense" ? "− " : "+ "}
                       {formatCurrency(t.amount)}
                     </td>
-                    <td className="px-4 py-3 text-right">
+                    <td className="whitespace-nowrap px-4 py-3 text-right">
+                      <Button variant="ghost" size="icon" asChild aria-label="Editar transação" className="text-muted-foreground">
+                        <Link to={`/transactions/${t.id}/edit`}>
+                          <PencilIcon />
+                        </Link>
+                      </Button>
                       <Button
                         variant="ghost"
                         size="icon"

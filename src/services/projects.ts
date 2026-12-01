@@ -41,7 +41,7 @@ export async function createProject(payload: CreateProjectRequest) {
 
 export async function updateProject(id: number, payload: Partial<CreateProjectRequest>) {
   try {
-    const { data } = await api.put<Project>(`/Projects/${id}`, payload);
+    const { data } = await api.put<Project>(`/Projects/${id}`, { ...payload, id });
     return data;
   } catch (error: any) {
     console.error(`Erro ao atualizar projeto ${id}:`, error);

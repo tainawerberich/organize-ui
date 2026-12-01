@@ -52,7 +52,7 @@ export async function createBudgetItem(payload: CreateBudgetItemRequest) {
 
 export async function updateBudgetItem(id: number, payload: Partial<CreateBudgetItemRequest>) {
   try {
-    const { data } = await api.put<BudgetItem>(`/BudgetItems/${id}`, payload);
+    const { data } = await api.put<BudgetItem>(`/BudgetItems/${id}`, { ...payload, id });
     return data;
   } catch (error: any) {
     console.error(`Erro ao atualizar item de orçamento ${id}:`, error);
