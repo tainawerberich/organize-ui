@@ -7,10 +7,12 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getProject } from "@/services/projects";
 import { useQuery } from "@tanstack/react-query";
-import { useParams } from "react-router-dom";
+import { ArrowLeftIcon } from "lucide-react";
+import { Link, useParams } from "react-router-dom";
 
 export default function EditProjectPage() {
   const id = Number(useParams().id);
@@ -22,6 +24,11 @@ export default function EditProjectPage() {
 
   return (
     <>
+      <Button variant="ghost" size="sm" asChild className="-ml-2 w-fit">
+        <Link to={Number.isFinite(id) ? `/projects/${id}` : "/projects"}>
+          <ArrowLeftIcon /> Voltar ao projeto
+        </Link>
+      </Button>
       <PageHeader title="Editar projeto" description="Atualize o título, a descrição e as datas do projeto." />
       {isLoading && <Skeleton className="h-72 w-full max-w-2xl rounded-xl" />}
       {isError && (
